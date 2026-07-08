@@ -1,46 +1,37 @@
 import docker
-from typing import List
+import requests
 from app.core.settings import get_settings
-from app.core.logger import app_logger
-
-settings = get_settings()
+from app.exceptions.docker import ContainerNotFoundError, DockerEngineUnavailableError, DockerDomainError
 
 class DockerIntegrationClient:
-    def __init__(self):
-        self.base_url = settings.DOCKER_HOST
-        self._client = None
+    def __init__(self, base_url: str = None):
+        settings = get_settings()
+        url = base_url or settings.DOCKER_HOST
+        self.client = docker.DockerClient(base_url=url)
 
-    @property
-    def client(self) -> docker.DockerClient:
-        """Lazy initialization untuk Docker SDK Client menggunakan parameter dari settings."""
-        if self._client is None:
-            try:
-                self._client = docker.DockerClient(base_url=self.base_url)
-            except Exception as e:
-                app_logger.error(f"Critical failure initializing Docker SDK via {self.base_url}: {str(e)}")
-                raise e
-        return self._client
-
-    def ping_daemon(self) -> bool:
-        """Memeriksa responsivitas Docker daemon tanpa menelan pengecualian fatal."""
+    def get_containers(self) -> list:
         try:
-            return self.client.ping()
-        except Exception as e:
-            app_logger.error(f"Docker daemon execution ping failed at host {self.base_url}: {str(e)}")
-            raise e
+            return self.client.containers.list(all=True)
+        except requests.exceptions.ConnectionError:
+            raise DockerEngineUnavailableError("Gagal menghubungi Docker Daemon.")
 
-    def get_containers(self, all_containers: bool = True) -> List[docker.models.containers.Container]:
-        """Mengembalikan objek koleksi container murni milik Docker SDK."""
-        try:
-            return self.client.containers.list(all=all_containers)
-        except Exception as e:
-            app_logger.error(f"Failed to extract container list from SDK layer: {str(e)}")
-            raise e
-
-    def get_container(self, container_id: str) -> docker.models.containers.Container:
-        """Mengambil objek tunggal container murni dari SDK layer."""
+    def get_container(self, container_id: str):
         try:
             return self.client.containers.get(container_id)
-        except Exception as e:
-            app_logger.error(f"SDK failed to fetch container container reference for '{container_id}': {str(e)}")
-            raise e
+        except docker.errors.NotFound:
+            raise ContainerNotFoundError(f"Container {container_id} tidak ditemukan.")
+        except requests.exceptions.ConnectionError:
+            raise DockerEngineUnavailableError("Gagal menghubungi Docker Daemon.")
+
+    def start_container(self, container_id: str):
+        """Mengaktifkan kontainer dengan memanfaatkan get_container internal."""
+        try:
+            container = self.get_container(container_id)
+            container.start()
+            return container
+        except docker.errors.NotFound:
+            raise ContainerNotFoundError(f"Container {container_id} tidak ditemukan.")
+        except requests.exceptions.ConnectionError:
+            raise DockerEngineUnavailableError("Gagal menghubungi Docker Daemon.")
+        except docker.errors.APIError as e:
+            raise DockerDomainError(f"Docker API Error: {str(e)}")
