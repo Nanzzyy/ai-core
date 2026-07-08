@@ -10,6 +10,8 @@ from app.schemas.docker import (
     ContainerAction,
     ActionStatus
 )
+from app.schemas.docker_logs import ContainerLogsQuery, ContainerLogsResponse
+
 
 class DockerService:
     def __init__(self, docker_client: DockerIntegrationClient = None):
@@ -196,4 +198,23 @@ class DockerService:
         return ContainerActionResponse(
             id=container.short_id, action=ContainerAction.KILL,
             status=ActionStatus.SUCCESS, message=f"Container '{container.name.strip('/')}' forcefully killed via SIGKILL."
+        )
+    
+    def get_container_logs(self, container_id: str, query: ContainerLogsQuery) -> ContainerLogsResponse:
+        """Mengambil log mentah dari klien integrasi dan mentransformasikannya secara aman."""
+        raw_bytes = self.docker_client.get_container_logs(
+            container_id=container_id,
+            tail=query.tail,
+            stdout=query.stdout,
+            stderr=query.stderr,
+            timestamps=query.timestamps
+        )
+        
+        # Eksekusi aturan bisnis ketahanan encoding & pemotongan baris sesuai instruksi Tech Lead
+        decoded_text = raw_bytes.decode("utf-8", errors="replace")
+        log_lines = decoded_text.splitlines()
+        
+        return ContainerLogsResponse(
+            container_id=container_id,
+            lines=log_lines
         )
