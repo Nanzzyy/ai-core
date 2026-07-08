@@ -1,0 +1,49 @@
+permissions:
+
+  read:
+
+    docker_logs: true
+
+    docker_ps: true
+
+    cpu_usage: true
+
+    ram_usage: true
+
+    disk_usage: true
+
+    filesystem_read: true
+
+    coolify_list_projects: true
+
+  operator:
+
+    docker_restart: true
+
+    coolify_deploy: true
+
+    git_pull: true
+
+    backup_database: true
+
+  admin:
+
+    restart_coolify: false
+
+    restart_cloudflare: false
+
+    update_system: false
+
+  dangerous:
+
+    delete_container: false
+
+    delete_database: false
+
+    shutdown_server: false
+
+    reboot_server: false
+
+    docker_prune: false
+
+    rm_recursive: false
