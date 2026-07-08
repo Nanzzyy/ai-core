@@ -100,3 +100,22 @@ class DockerIntegrationClient:
             raise DockerEngineUnavailableError("Gagal menghubungi Docker Daemon.")
         except docker.errors.APIError as e:
             raise DockerDomainError(f"Docker API Error: {str(e)}")
+
+    def get_container_logs(self, container_id: str, tail: int, stdout: bool, stderr: bool, timestamps: bool) -> bytes:
+        """Menarik snapshot log mentah berupa bytes melalui delegasi get_container internal."""
+        try:
+            container = self.get_container(container_id)
+            raw_logs = container.logs(
+                tail=tail,
+                stdout=stdout,
+                stderr=stderr,
+                timestamps=timestamps,
+                stream=False
+            )
+            return raw_logs
+        except docker.errors.NotFound:
+            raise ContainerNotFoundError(f"Container {container_id} tidak ditemukan.")
+        except requests.exceptions.ConnectionError:
+            raise DockerEngineUnavailableError("Gagal menghubungi Docker Daemon.")
+        except docker.errors.APIError as e:
+            raise DockerDomainError(f"Docker API Error: {str(e)}")
