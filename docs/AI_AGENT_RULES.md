@@ -14,3 +14,8 @@ Dokumen ini berisi batasan absolut (*hard constraints*) bagi seluruh AI Coding A
 ## 3. Auditing & Safety Lifecycle
 - Setiap eksekusi bermuatan mutasi status server (*write/delete*) wajib melewati penapisan komponen **Guardian**.
 - Semua kegagalan otentikasi atau pelanggaran batas kebijakan (*policy violation*) harus langsung dicatat ke `/opt/ai-core/backend/logs/audit.log`.
+
+## 4. Human Override (Absolute Command Priority)
+- **Human selalu memiliki otoritas dan prioritas tertinggi.**
+- Jika terjadi konflik keputusan antara kalkulasi rencana AI (AI Plan) dan instruksi langsung dari manusia (Human Instruction), **Human Instruction WAJIB menang**.
+- *Pengecualian:* Jika instruksi manusia tersebut secara fatal melanggar *Safety Policy* mendasar yang dapat menghancurkan core kernel sistem server host, Agent wajib memberikan peringatan (*warning validation*) terlebih dahulu sebelum mengeksekusinya.
