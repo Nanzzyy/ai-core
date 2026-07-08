@@ -1,21 +1,19 @@
-# AI Core - Platform Roadmap
+# AI Core Platform Roadmap - Revised
 
-## Phase 1: Foundation & Project Bible
+## Phase 1: Governance & Project Bible
 - Setup FastAPI, Pydantic v2, and `uv` environment. 🟢 **Done**
 - Nested Git elimination and repository alignment. 🟢 **Done**
-- Architecture Architecture Context & Coding Standards. 🟢 **Done**
+- Corporate Governance Layout & Branching Strategy. 🟢 **Done**
 
-## Phase 2: Infrastructure Integration (Sprint 4)
-- Enterprise Docker Client Integration (`docker_client.py`). 🟡 **In Progress**
-- System Metrics Gathering & Health Router. ⚪ **Planned**
-- Local Guardian Validation Engine. ⚪ **Planned**
+## Phase 2A: AI Development Environment (NEW)
+- **Sprint A:** GitHub Synchronization & Repository Centralization. 🟡 **In Progress**
+- **Sprint B:** AI Coding Agent Sandbox Setup (OpenHands Deploy). ⚪ **Planned**
+- **Sprint C:** Hermes Orchestration Brain Initialization. ⚪ **Planned**
+- **Sprint D:** 9Router (Model Gateway & Performance Routing). ⚪ **Planned**
+- **Sprint E:** Model Context Protocol (MCP) Server Infrastructure. ⚪ **Planned**
+- **Sprint F:** Telegram UI Gateway Connectivity. ⚪ **Planned**
 
-## Phase 3: Communication & Orchestration
-- Telegram Gateway API Integration. ⚪ **Planned**
-- Hermes Agent Integration (Core Execution Brain). ⚪ **Planned**
-- 9Router Dynamic Request Management. ⚪ **Planned**
-
-## Phase 4: Autonomy & High-Level Cognition
-- Planner Model Integration. ⚪ **Planned**
-- Persistent Memory Core. ⚪ **Planned**
-- Autonomous Deployment Lifecycle via Coolify. ⚪ **Planned**
+## Phase 2B: Infrastructure Integration
+- **Sprint G:** Enterprise Docker Manager API (`SPR-002`). ⚪ **Planned**
+- **Sprint H:** System Metrics & Local Guardian Engine. ⚪ **Planned**
+- **Sprint I:** Autonomous Deployment Lifecycle via Coolify. ⚪ **Planned**
