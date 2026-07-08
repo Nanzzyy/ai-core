@@ -140,3 +140,41 @@ class DockerService:
             status=ActionStatus.SUCCESS,
             message=f"Container '{container.name.strip('/')}' successfully restarted."
         )
+
+    def pause_container(self, container_id: str) -> ContainerActionResponse:
+        """Menunda kontainer secara idempoten (skip jika sudah paused)."""
+        logger = logging.getLogger("app.docker.lifecycle")
+        container = self.docker_client.get_container(container_id)
+        
+        if container.status == "paused":
+            logger.info("Container %s already paused. Operation skipped.", container_id)
+            return ContainerActionResponse(
+                id=container.short_id, action=ContainerAction.PAUSE,
+                status=ActionStatus.SUCCESS, message=f"Container '{container.name.strip('/')}' is already paused."
+            )
+            
+        self.docker_client.pause_container(container_id)
+        logger.info("Container %s successfully paused.", container_id)
+        return ContainerActionResponse(
+            id=container.short_id, action=ContainerAction.PAUSE,
+            status=ActionStatus.SUCCESS, message=f"Container '{container.name.strip('/')}' successfully paused."
+        )
+
+    def unpause_container(self, container_id: str) -> ContainerActionResponse:
+        """Melanjutkan kontainer secara idempoten (skip jika tidak paused)."""
+        logger = logging.getLogger("app.docker.lifecycle")
+        container = self.docker_client.get_container(container_id)
+        
+        if container.status != "paused":
+            logger.info("Container %s is not paused. Operation skipped.", container_id)
+            return ContainerActionResponse(
+                id=container.short_id, action=ContainerAction.UNPAUSE,
+                status=ActionStatus.SUCCESS, message=f"Container '{container.name.strip('/')}' is not paused."
+            )
+            
+        self.docker_client.unpause_container(container_id)
+        logger.info("Container %s successfully unpaused.", container_id)
+        return ContainerActionResponse(
+            id=container.short_id, action=ContainerAction.UNPAUSE,
+            status=ActionStatus.SUCCESS, message=f"Container '{container.name.strip('/')}' successfully unpaused back to running."
+        )

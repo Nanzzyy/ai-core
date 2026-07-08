@@ -61,3 +61,29 @@ class DockerIntegrationClient:
             raise DockerEngineUnavailableError("Gagal menghubungi Docker Daemon.")
         except docker.errors.APIError as e:
             raise DockerDomainError(f"Docker API Error: {str(e)}")
+
+    def pause_container(self, container_id: str):
+        """Menunda alokasi CPU kontainer (pause) melalui Docker SDK."""
+        try:
+            container = self.get_container(container_id)
+            container.pause()
+            return container
+        except docker.errors.NotFound:
+            raise ContainerNotFoundError(f"Container {container_id} tidak ditemukan.")
+        except requests.exceptions.ConnectionError:
+            raise DockerEngineUnavailableError("Gagal menghubungi Docker Daemon.")
+        except docker.errors.APIError as e:
+            raise DockerDomainError(f"Docker API Error: {str(e)}")
+
+    def unpause_container(self, container_id: str):
+        """Melanjutkan alokasi CPU kontainer (unpause) melalui Docker SDK."""
+        try:
+            container = self.get_container(container_id)
+            container.unpause()
+            return container
+        except docker.errors.NotFound:
+            raise ContainerNotFoundError(f"Container {container_id} tidak ditemukan.")
+        except requests.exceptions.ConnectionError:
+            raise DockerEngineUnavailableError("Gagal menghubungi Docker Daemon.")
+        except docker.errors.APIError as e:
+            raise DockerDomainError(f"Docker API Error: {str(e)}")

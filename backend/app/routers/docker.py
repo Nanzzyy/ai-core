@@ -71,3 +71,11 @@ async def restart_container(
 ) -> ContainerActionResponse:
     """Memicu siklus graceful restart pada kontainer."""
     return service.restart_container(container_id)
+
+@router.post("/containers/{container_id}/pause", response_model=ContainerActionResponse, status_code=status.HTTP_200_OK)
+async def pause_container(container_id: str, service: DockerService = Depends(get_docker_service)):
+    return service.pause_container(container_id)
+
+@router.post("/containers/{container_id}/unpause", response_model=ContainerActionResponse, status_code=status.HTTP_200_OK)
+async def unpause_container(container_id: str, service: DockerService = Depends(get_docker_service)):
+    return service.unpause_container(container_id)
