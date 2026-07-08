@@ -1,12 +1,16 @@
-# Python Cache
+# Python Build & Cache
 __pycache__/
 *.py[cod]
 *$py.class
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+*.egg-info/
+dist/
+build/
 
-# Environments
+# uv & Environment
+.python-version
 .venv/
 venv/
 ENV/
@@ -17,13 +21,24 @@ env/
 *.local
 guardian-policy.yaml.bak
 
+# Coverage & Testing
+.coverage
+htmlcov/
+.xml
+
 # Logs & Databases
+*.log
 logs/*.log
 *.sql
 *.tar.gz
+*.db
 backup_server_*/
 
-# IDEs & System
-.vscode/
-.idea/
+# OS Specific
 .DS_Store
+.AppleDouble
+.LSOverride
+*~
+
+# Docker Override
+docker-compose.override.yml
