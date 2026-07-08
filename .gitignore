@@ -1,0 +1,29 @@
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Configuration & Secrets
+.env
+*.local
+guardian-policy.yaml.bak
+
+# Logs & Databases
+logs/*.log
+*.sql
+*.tar.gz
+backup_server_*/
+
+# IDEs & System
+.vscode/
+.idea/
+.DS_Store

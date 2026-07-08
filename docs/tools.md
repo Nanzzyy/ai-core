@@ -1,9 +1,0 @@
-| Tool | Status | Permission |
-| :--- | :--- | :--- |
-| Docker | Planned | Operator |
-| Coolify | Planned | Operator |
-| Cloudflare | Planned | Admin |
-| Git | Planned | Operator |
-| Linux | Planned | Read |
-| Telegram | Planned | Read |
-| Grafana | Planned | Read |
