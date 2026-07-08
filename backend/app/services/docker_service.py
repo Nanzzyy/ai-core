@@ -178,3 +178,22 @@ class DockerService:
             id=container.short_id, action=ContainerAction.UNPAUSE,
             status=ActionStatus.SUCCESS, message=f"Container '{container.name.strip('/')}' successfully unpaused back to running."
         )
+
+    def kill_container(self, container_id: str) -> ContainerActionResponse:
+        """Menghentikan container secara paksa dengan aturan idempoten (skip jika sudah tidak aktif)."""
+        logger = logging.getLogger("app.docker.lifecycle")
+        container = self.docker_client.get_container(container_id)
+        
+        if container.status in {"exited", "created"}:
+            logger.info("Container %s is already inactive. Operation skipped.", container_id)
+            return ContainerActionResponse(
+                id=container.short_id, action=ContainerAction.KILL,
+                status=ActionStatus.SUCCESS, message=f"Container '{container.name.strip('/')}' is not active."
+            )
+            
+        self.docker_client.kill_container(container_id)
+        logger.info("Container %s forcefully killed.", container_id)
+        return ContainerActionResponse(
+            id=container.short_id, action=ContainerAction.KILL,
+            status=ActionStatus.SUCCESS, message=f"Container '{container.name.strip('/')}' forcefully killed via SIGKILL."
+        )

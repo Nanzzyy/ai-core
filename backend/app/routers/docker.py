@@ -79,3 +79,16 @@ async def pause_container(container_id: str, service: DockerService = Depends(ge
 @router.post("/containers/{container_id}/unpause", response_model=ContainerActionResponse, status_code=status.HTTP_200_OK)
 async def unpause_container(container_id: str, service: DockerService = Depends(get_docker_service)):
     return service.unpause_container(container_id)
+
+
+@router.post(
+    "/containers/{container_id}/kill",
+    response_model=ContainerActionResponse,
+    status_code=status.HTTP_200_OK
+)
+async def kill_container(
+    container_id: str,
+    service: DockerService = Depends(get_docker_service)
+) -> ContainerActionResponse:
+    """Memicu penghentian paksa via SIGKILL secara idempoten."""
+    return service.kill_container(container_id)
