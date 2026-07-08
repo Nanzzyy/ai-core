@@ -59,3 +59,15 @@ async def stop_container(
 ) -> ContainerActionResponse:
     """Memicu transisi state exited pada kontainer secara idempoten."""
     return service.stop_container(container_id)
+
+@router.post(
+    "/containers/{container_id}/restart",
+    response_model=ContainerActionResponse,
+    status_code=status.HTTP_200_OK
+)
+async def restart_container(
+    container_id: str,
+    service: DockerService = Depends(get_docker_service)
+) -> ContainerActionResponse:
+    """Memicu siklus graceful restart pada kontainer."""
+    return service.restart_container(container_id)

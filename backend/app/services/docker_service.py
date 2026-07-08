@@ -124,3 +124,19 @@ class DockerService:
             status=ActionStatus.SUCCESS,
             message=f"Container '{container.name.strip('/')}' successfully stopped."
         )
+
+
+    def restart_container(self, container_id: str) -> ContainerActionResponse:
+        """Memicu siklus restart pada kontainer."""
+        logger = logging.getLogger("app.docker.lifecycle")
+        container = self.docker_client.get_container(container_id)
+        
+        self.docker_client.restart_container(container_id)
+        logger.info("Container %s successfully restarted.", container_id)
+        
+        return ContainerActionResponse(
+            id=container.short_id,
+            action=ContainerAction.RESTART,
+            status=ActionStatus.SUCCESS,
+            message=f"Container '{container.name.strip('/')}' successfully restarted."
+        )

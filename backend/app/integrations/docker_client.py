@@ -48,3 +48,16 @@ class DockerIntegrationClient:
             raise DockerEngineUnavailableError("Gagal menghubungi Docker Daemon.")
         except docker.errors.APIError as e:
             raise DockerDomainError(f"Docker API Error: {str(e)}")
+
+    def restart_container(self, container_id: str):
+        """Memaksa restart kontainer melalui Docker SDK."""
+        try:
+            container = self.get_container(container_id)
+            container.restart()
+            return container
+        except docker.errors.NotFound:
+            raise ContainerNotFoundError(f"Container {container_id} tidak ditemukan.")
+        except requests.exceptions.ConnectionError:
+            raise DockerEngineUnavailableError("Gagal menghubungi Docker Daemon.")
+        except docker.errors.APIError as e:
+            raise DockerDomainError(f"Docker API Error: {str(e)}")
