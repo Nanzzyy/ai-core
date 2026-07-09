@@ -1,0 +1,21 @@
+# Python Caching & Environment
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.venv/
+venv/
+ENV/
+env/
+
+# Hermes Operational Local States & Storage
+.env
+logs/
+storage/snapshots/
+storage/memory/history.json
+
+# IDEs & System Files
+.vscode/
+.idea/
+.DS_Store

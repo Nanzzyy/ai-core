@@ -1,0 +1,7 @@
+class RouterOSPlugin:
+    name = "router"
+    version = "1.0.0"
+    description = "Blocked (Waiting hardware: MikroTik RouterBOARD)"
+    status = "Blocked"
+    mode = "-"
+    ...
