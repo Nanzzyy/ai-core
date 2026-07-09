@@ -3,11 +3,13 @@ import json
 import os
 from typing import Dict, Tuple, List
 from core.models import ProviderStatus, Incident
+from core.notification.telegram import TelegramNotifier
 
 class AutomationEngine:
     """Mesin penggerak utama untuk eksekusi alur kerja lintas provider dan manajemen state."""
     def __init__(self, registry):
         self.registry = registry
+        self.notifier = TelegramNotifier()
 
     def collect_global_health(self) -> Dict[str, ProviderStatus]:
         global_report = {}
@@ -42,7 +44,6 @@ class AutomationEngine:
             "overall_score": score,
             "providers": {name: {"state": status.state, "latency_ms": status.latency_ms, "message": status.message} for name, status in report.items()}
         }
-        # H10/RC1 Path Hardening Calibration
         filename = f"/opt/ai-core/hermes/storage/snapshots/{time.strftime('%Y-%m-%d')}.json"
         with open(filename, "w", encoding="utf-8") as f:
             json.dump(snapshot_payload, f, indent=4)
@@ -65,13 +66,20 @@ class AutomationEngine:
         return diff_results, current_data["overall_score"], target_data["overall_score"]
 
     def watch_and_alert(self) -> List[Incident]:
+        """Memantau sirkuit aktif dan mengirimkan notifikasi ke Telegram jika terjadi insiden (RC1-Pivot)."""
         from core.logger import logger
         report = self.collect_global_health()
         incidents: List[Incident] = []
+        
         for name, status in report.items():
             if status.state == "offline":
                 code = "DOCKER_PORT_COOLIFY_REDIRECT" if ("302" in status.message or "Redirect" in status.message) else "TRANSPORT_TIMEOUT"
                 incident = Incident(severity="critical", provider=name, code=code, message=status.message)
                 incidents.append(incident)
+                
                 logger.critical(f"[{incident.code}] Pemicu insiden di {incident.provider}: {incident.message}")
+                
+                # Dorong alarm insiden ke HP secara real-time via Telegram Notifier
+                self.notifier.send_incident_alert(incident)
+                
         return incidents
